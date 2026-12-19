@@ -17,6 +17,10 @@ jobs:
       - name: Descomprimir proyecto
         run: unzip -q -o PlaylistMP3.zip
 
+      - name: Verificar que es el proyecto nuevo de Mika
+        run: |
+          test -f PlaylistMP3/app/mika.keystore || { echo "::error::El PlaylistMP3.zip del repositorio es una version vieja. Sube el zip nuevo."; exit 1; }
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -32,6 +36,11 @@ jobs:
 
       - name: Preparar APK
         run: cp PlaylistMP3/app/build/outputs/apk/release/*.apk Mika.apk
+
+      - name: Verificar firma del APK
+        run: |
+          APKSIGNER=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
+          $APKSIGNER verify --print-certs Mika.apk
 
       - uses: actions/upload-artifact@v4
         with:
