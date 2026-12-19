@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Descomprimir proyecto
-        run: unzip -q PlaylistMP3.zip
+        run: unzip -q -o PlaylistMP3.zip
 
       - uses: actions/setup-java@v4
         with:
@@ -25,9 +28,19 @@ jobs:
 
       - name: Compilar APK
         working-directory: PlaylistMP3
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleRelease --no-daemon -PmikaCode=${{ github.run_number }} -PmikaName=1.0.${{ github.run_number }}
+
+      - name: Preparar APK
+        run: cp PlaylistMP3/app/build/outputs/apk/release/*.apk Mika.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PlaylistMP3-apk
-          path: PlaylistMP3/app/build/outputs/apk/debug/*.apk
+          name: Mika-apk
+          path: Mika.apk
+
+      - name: Publicar versión en GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Mika 1.0.${{ github.run_number }}
+          files: Mika.apk
